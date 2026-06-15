@@ -9,13 +9,13 @@ export interface Application {
   salaryRange: string | null;
   location: string | null;
   notes: string | null;
+  interviewRound: number;
   createdAt: string;            // ISO datetime string
   updatedAt: string;
 }
 
 // Mirrors the backend ApplicationStatus enum (string values).
 export type ApplicationStatus =
-  | 'Wishlist'
   | 'Applied'
   | 'PhoneScreen'
   | 'Interview'
@@ -34,4 +34,5 @@ export interface ApplicationRequest {
   salaryRange: string | null;
   location: string | null;
   notes: string | null;
+  interviewRound: number;
 }
