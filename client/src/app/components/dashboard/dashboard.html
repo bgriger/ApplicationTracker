@@ -6,13 +6,18 @@
   <section class="applications">
     <h2>Applications</h2>
 
-    <button (click)="showForm.set(!showForm())">
-      {{ showForm() ? 'Cancel' : 'Add Application' }}
-    </button>
+   <button (click)="openCreate()">Add Application</button>
 
-    @if (showForm()) {
-    <app-application-form (save)="handleSave($event)" (cancel)="showForm.set(false)" />
-    }
+   @if (modalOpen()) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <app-application-form
+        [application]="editingApp()"
+        (save)="handleSave($event)"
+        (cancel)="closeModal()" />
+    </div>
+  </div>
+}
 
     @if (loading()) {
     <p>Loading…</p>
@@ -37,6 +42,7 @@
             <option [value]="s">{{ s }}</option>
             }
           </select>
+          <button (click)="openEdit(app)">Edit</button>
           <button (click)="deleteApplication(app.id)">Delete</button>
         </div>
         }

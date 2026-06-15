@@ -52,6 +52,7 @@ public class ApplicationRepository : IApplicationRepository
         existing.DateApplied = application.DateApplied;
         existing.JobUrl = application.JobUrl;
         existing.SalaryRange = application.SalaryRange;
+        existing.InterviewRound = application.InterviewRound;
         existing.Location = application.Location;
         existing.Notes = application.Notes;
         existing.UpdatedAt = DateTime.UtcNow;

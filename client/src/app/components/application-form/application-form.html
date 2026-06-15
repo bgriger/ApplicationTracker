@@ -6,6 +6,11 @@
       <option [value]="s">{{ s }}</option>
     }
   </select>
+  <input
+  type="number"
+  [ngModel]="interviewRound()"
+  (ngModelChange)="interviewRound.set($event)"
+  min="0" />
   <button (click)="submit()">Save</button>
   <button (click)="cancel.emit()">Cancel</button>
 </div>

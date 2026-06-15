@@ -20,19 +20,19 @@ export class Dashboard implements OnInit {
   applications = signal<Application[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
-  showForm = signal(false);
 
-  // Your existing auth/router dependencies, kept as constructor injection.
+  // Modal state: null = create mode, an application = edit mode
+  editingApp = signal<Application | null>(null);
+  modalOpen = signal(false);
+
   constructor(private auth: Auth, private router: Router) { }
 
   ngOnInit(): void {
     this.loadApplications();
   }
 
-  // the column order, left to right
   columns: ApplicationStatus[] = ['Applied', 'PhoneScreen', 'Interview', 'Offer', 'Rejected', 'Accepted'];
 
-  // groups applications by status: { Applied: [...], Interview: [...], ... }
   grouped = computed(() => {
     const groups: Record<string, Application[]> = {};
     for (const col of this.columns) {
@@ -44,7 +44,6 @@ export class Dashboard implements OnInit {
   loadApplications(): void {
     this.loading.set(true);
     this.error.set(null);
-
     this.applicationService.getAll().subscribe({
       next: (apps) => {
         this.applications.set(apps);
@@ -58,34 +57,54 @@ export class Dashboard implements OnInit {
     });
   }
 
-  changeStatus(app: Application, newStatus: ApplicationStatus) {
-  this.applicationService.update(app.id, {
-    company: app.company,
-    role: app.role,
-    status: newStatus,
-    interviewRound: app.interviewRound,
-    dateApplied: app.dateApplied,
-    jobUrl: app.jobUrl,
-    salaryRange: app.salaryRange,
-    location: app.location,
-    notes: app.notes
-  }).subscribe({
-    next: () => this.loadApplications(),
-    error: (err) => {
-      this.error.set('Failed to update status.');
-      console.error(err);
-    }
-  });
-}
+  openCreate() {
+    this.editingApp.set(null);
+    this.modalOpen.set(true);
+  }
+
+  openEdit(app: Application) {
+    this.editingApp.set(app);
+    this.modalOpen.set(true);
+  }
+
+  closeModal() {
+    this.modalOpen.set(false);
+    this.editingApp.set(null);
+  }
 
   handleSave(request: ApplicationRequest) {
-    this.applicationService.create(request).subscribe({
+    const editing = this.editingApp();
+    const call = editing
+      ? this.applicationService.update(editing.id, request)
+      : this.applicationService.create(request);
+
+    call.subscribe({
       next: () => {
-        this.showForm.set(false);
+        this.closeModal();
         this.loadApplications();
       },
       error: (err) => {
-        this.error.set('Failed to create application.');
+        this.error.set(editing ? 'Failed to update application.' : 'Failed to create application.');
+        console.error(err);
+      }
+    });
+  }
+
+  changeStatus(app: Application, newStatus: ApplicationStatus) {
+    this.applicationService.update(app.id, {
+      company: app.company,
+      role: app.role,
+      status: newStatus,
+      interviewRound: app.interviewRound,
+      dateApplied: app.dateApplied,
+      jobUrl: app.jobUrl,
+      salaryRange: app.salaryRange,
+      location: app.location,
+      notes: app.notes
+    }).subscribe({
+      next: () => this.loadApplications(),
+      error: (err) => {
+        this.error.set('Failed to update status.');
         console.error(err);
       }
     });

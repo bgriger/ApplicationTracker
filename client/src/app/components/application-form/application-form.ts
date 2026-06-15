@@ -1,6 +1,6 @@
-import { Component, signal, output } from '@angular/core';
+import { Component, signal, output, input, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApplicationRequest, ApplicationStatus } from '../../models/application';
+import { Application, ApplicationRequest, ApplicationStatus } from '../../models/application';
 
 @Component({
   selector: 'app-application-form',
@@ -10,26 +10,43 @@ import { ApplicationRequest, ApplicationStatus } from '../../models/application'
   styleUrl: './application-form.scss'
 })
 export class ApplicationForm {
+  // Optional existing application — when provided, the form is in edit mode.
+  application = input<Application | null>(null);
+
   save = output<ApplicationRequest>();
   cancel = output<void>();
 
   company = signal('');
   role = signal('');
   status = signal<ApplicationStatus>('Applied');
+  interviewRound = signal(0);
 
   statuses: ApplicationStatus[] = ['Applied', 'PhoneScreen', 'Interview', 'Offer', 'Rejected', 'Accepted'];
 
+  constructor() {
+    // When an application is passed in, pre-fill the fields from it.
+    effect(() => {
+      const app = this.application();
+      if (app) {
+        this.company.set(app.company);
+        this.role.set(app.role);
+        this.status.set(app.status);
+        this.interviewRound.set(app.interviewRound);
+      }
+    });
+  }
+
   submit() {
-  this.save.emit({
-    company: this.company(),
-    role: this.role(),
-    status: this.status(),
-    interviewRound: 0,
-    dateApplied: null,
-    jobUrl: null,
-    salaryRange: null,
-    location: null,
-    notes: null
-  });
-}
+    this.save.emit({
+      company: this.company(),
+      role: this.role(),
+      status: this.status(),
+      interviewRound: this.interviewRound(),
+      dateApplied: this.application()?.dateApplied ?? null,
+      jobUrl: this.application()?.jobUrl ?? null,
+      salaryRange: this.application()?.salaryRange ?? null,
+      location: this.application()?.location ?? null,
+      notes: this.application()?.notes ?? null
+    });
+  }
 }

@@ -60,3 +60,18 @@
   color: #22c55e;       // green accent for the interview round
   font-size: 12px;
 }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;                          // cover the whole screen
+  background: rgba(0, 0, 0, 0.5);    // dim the page behind
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: #1f2937;
+  padding: 20px;
+  border-radius: 8px;
+}
