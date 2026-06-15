@@ -1,9 +1,8 @@
 .dashboard-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100vh;
+  align-items: stretch;   // was center — let children use full width
+  padding: 1rem;          // was height: 100vh + justify-content: center
 
   h1 {
     margin-bottom: 1rem;
@@ -21,17 +20,26 @@
 }
 
 .board {
-  display: flex;        // lay the columns out in a horizontal row
-  gap: 12px;            // space between columns
-  overflow-x: auto;     // if columns exceed screen width, scroll sideways
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+
+  @media (max-width: 1100px) {
+    flex-direction: column;
+    overflow-x: visible;
+  }
 }
 
 .column {
-  flex: 1;              // each column shares width equally
-  min-width: 200px;     // but never shrink below this (keeps cards readable)
-  background: #1f2937;  // dark card-panel color from your theme
+  flex: 0 0 220px;
+  background: #1f2937;
   border-radius: 8px;
   padding: 8px;
+
+  @media (max-width: 1100px) {
+    flex: 1 1 auto;
+  }
 }
 
 .column h3 {
