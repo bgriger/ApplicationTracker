@@ -1,16 +1,44 @@
-<div class="add-form">
-  <input [ngModel]="company()" (ngModelChange)="company.set($event)" placeholder="Company" />
-  <input [ngModel]="role()" (ngModelChange)="role.set($event)" placeholder="Role" />
-  <select [ngModel]="status()" (ngModelChange)="status.set($event)">
-    @for (s of statuses; track s) {
+<div class="form">
+  <h3 class="form-title">{{ application() ? 'Edit Application' : 'New Application' }}</h3>
+
+  <label>
+    Company
+    <input [ngModel]="company()" (ngModelChange)="company.set($event)" placeholder="Company" />
+  </label>
+
+  <label>
+    Role
+    <input [ngModel]="role()" (ngModelChange)="role.set($event)" placeholder="Role" />
+  </label>
+
+  <label>
+    Status
+    <select [ngModel]="status()" (ngModelChange)="status.set($event)">
+      @for (s of statuses; track s) {
       <option [value]="s">{{ s }}</option>
-    }
-  </select>
-  <input
-  type="number"
-  [ngModel]="interviewRound()"
-  (ngModelChange)="interviewRound.set($event)"
-  min="0" />
-  <button (click)="submit()">Save</button>
-  <button (click)="cancel.emit()">Cancel</button>
+      }
+    </select>
+  </label>
+
+  @if (status() === 'Interview') {
+  <label>
+    Interview Round
+    <input type="number" [ngModel]="interviewRound()" (ngModelChange)="interviewRound.set(+$event)" min="0" />
+  </label>
+  }
+
+  <label>
+    Salary Range
+    <input [ngModel]="salaryRange()" (ngModelChange)="salaryRange.set($event)" placeholder="e.g. 90k–110k" />
+  </label>
+
+  <label>
+    Notes
+    <textarea [ngModel]="notes()" (ngModelChange)="notes.set($event)" rows="3" placeholder="Notes…"></textarea>
+  </label>
+
+  <div class="form-actions">
+    <button class="btn-save" (click)="submit()">Save</button>
+    <button class="btn-cancel" (click)="cancel.emit()">Cancel</button>
+  </div>
 </div>

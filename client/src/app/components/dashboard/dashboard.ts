@@ -6,11 +6,13 @@ import { ApplicationService } from '../../services/application';
 import { Application, ApplicationRequest, ApplicationStatus } from '../../models/application';
 import { ApplicationForm } from '../application-form/application-form';
 import { FormsModule } from '@angular/forms';
+import { NavBar } from '../nav-bar/nav-bar';
+import { CdkDropList, CdkDrag, CdkDragDrop, CdkDropListGroup } from '@angular/cdk/drag-drop';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ApplicationForm, FormsModule],
+  imports: [CommonModule, ApplicationForm, FormsModule, NavBar, CdkDropList, CdkDrag, CdkDropListGroup],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -56,6 +58,14 @@ export class Dashboard implements OnInit {
       }
     });
   }
+
+  drop(event: CdkDragDrop<Application[]>, targetStatus: ApplicationStatus) {
+  console.log('DROP FIRED', event.previousContainer === event.container, event.item.data);
+  if (event.previousContainer === event.container) return;
+  const app = event.item.data as Application;
+  if (app.status === targetStatus) return;
+  this.changeStatus(app, targetStatus);
+}
 
   openCreate() {
     this.editingApp.set(null);

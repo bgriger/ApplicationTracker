@@ -1,0 +1,22 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;  // title left, button pushed right
+  padding: 12px 24px;
+  background: #1f2937;             // dark bar from your theme
+  color: #f3f4f6;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.logout-btn {
+  padding: 6px 14px;
+  background: #374151;
+  color: #f3f4f6;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}

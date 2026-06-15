@@ -15,7 +15,8 @@ export class ApplicationForm {
 
   save = output<ApplicationRequest>();
   cancel = output<void>();
-
+  salaryRange = signal('');
+  notes = signal('');
   company = signal('');
   role = signal('');
   status = signal<ApplicationStatus>('Applied');
@@ -32,6 +33,8 @@ export class ApplicationForm {
         this.role.set(app.role);
         this.status.set(app.status);
         this.interviewRound.set(app.interviewRound);
+        this.salaryRange.set(app.salaryRange ?? '');
+        this.notes.set(app.notes ?? '');
       }
     });
   }
@@ -44,9 +47,9 @@ export class ApplicationForm {
       interviewRound: this.interviewRound(),
       dateApplied: this.application()?.dateApplied ?? null,
       jobUrl: this.application()?.jobUrl ?? null,
-      salaryRange: this.application()?.salaryRange ?? null,
+      salaryRange: this.salaryRange() || null,
       location: this.application()?.location ?? null,
-      notes: this.application()?.notes ?? null
+      notes: this.notes() || null,
     });
   }
 }
