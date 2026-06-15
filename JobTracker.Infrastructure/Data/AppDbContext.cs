@@ -12,6 +12,8 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users { get; set; }
     public DbSet<Application> Applications { get; set; }
+    
+    public DbSet<ApplicationEvent> ApplicationEvents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +39,19 @@ public class AppDbContext : DbContext
             // Npgsql convention; no real column is added to the table.
             entity.Property(a => a.Version)
                 .IsRowVersion();
+        });
+        
+        modelBuilder.Entity<ApplicationEvent>(entity =>
+        {
+            // store the enums as strings, same as Application.Status
+            entity.Property(e => e.FromStatus).HasConversion<string>().HasMaxLength(20);
+            entity.Property(e => e.ToStatus).HasConversion<string>().HasMaxLength(20);
+
+            // FK to Application; if an application is deleted, its events go too
+            entity.HasOne(e => e.Application)
+                .WithMany()
+                .HasForeignKey(e => e.ApplicationId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

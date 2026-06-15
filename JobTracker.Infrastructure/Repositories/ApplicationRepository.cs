@@ -1,6 +1,7 @@
 using JobTracker.Infrastructure.Data;
 using JobTracker.Infrastructure.Models;
 using Microsoft.EntityFrameworkCore;
+using JobTracker.Infrastructure.Models;
 
 namespace JobTracker.Infrastructure.Repositories;
 
@@ -31,31 +32,56 @@ public class ApplicationRepository : IApplicationRepository
     public async Task<Application> CreateAsync(Application application)
     {
         _context.Applications.Add(application);
+        await _context.SaveChangesAsync();   // saves first, so application.Id is populated
+
+        // log the creation event
+        _context.ApplicationEvents.Add(new ApplicationEvent
+        {
+            ApplicationId = application.Id,
+            UserId = application.UserId,
+            FromStatus = null,                 // creation has no "from"
+            ToStatus = application.Status,
+            OccurredAt = DateTime.UtcNow
+        });
         await _context.SaveChangesAsync();
+
         return application;
     }
 
     public async Task<Application?> UpdateAsync(Application application, int userId)
     {
-        // Load the existing row scoped to this user. If it isn't theirs, bail.
         var existing = await _context.Applications
             .FirstOrDefaultAsync(a => a.Id == application.Id && a.UserId == userId);
 
         if (existing == null)
             return null;
 
-        // Copy updatable fields onto the tracked entity. UserId is never copied —
-        // ownership can't be reassigned through an update.
+        // capture the old status BEFORE we overwrite it
+        var oldStatus = existing.Status;
+
         existing.Company = application.Company;
         existing.Role = application.Role;
         existing.Status = application.Status;
+        existing.InterviewRound = application.InterviewRound;
         existing.DateApplied = application.DateApplied;
         existing.JobUrl = application.JobUrl;
         existing.SalaryRange = application.SalaryRange;
-        existing.InterviewRound = application.InterviewRound;
         existing.Location = application.Location;
         existing.Notes = application.Notes;
         existing.UpdatedAt = DateTime.UtcNow;
+
+        // only log an event if the status actually changed
+        if (oldStatus != application.Status)
+        {
+            _context.ApplicationEvents.Add(new ApplicationEvent
+            {
+                ApplicationId = existing.Id,
+                UserId = userId,
+                FromStatus = oldStatus,
+                ToStatus = application.Status,
+                OccurredAt = DateTime.UtcNow
+            });
+        }
 
         await _context.SaveChangesAsync();
         return existing;
