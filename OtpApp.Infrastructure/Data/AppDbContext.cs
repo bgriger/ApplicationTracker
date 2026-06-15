@@ -31,6 +31,12 @@ public class AppDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(a => a.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+            
+            // Map the Version property to Postgres's hidden xmin system column
+            // and use it as the concurrency token. "rowversion" + xmin is the
+            // Npgsql convention; no real column is added to the table.
+            entity.Property(a => a.Version)
+                .IsRowVersion();
         });
     }
 }
