@@ -63,6 +63,13 @@ public class ApplicationRepository : IApplicationRepository
         existing.Role = application.Role;
         existing.Status = application.Status;
         existing.InterviewRound = application.InterviewRound;
+        if (oldStatus != ApplicationStatus.Interview
+            && application.Status == ApplicationStatus.Interview
+            && existing.InterviewRound == 0)
+        {
+            existing.InterviewRound = 1;
+        }
+        existing.InterviewDate = application.InterviewDate;
         existing.DateApplied = application.DateApplied;
         existing.JobUrl = application.JobUrl;
         existing.SalaryRange = application.SalaryRange;

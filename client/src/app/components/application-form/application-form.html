@@ -20,6 +20,15 @@
     </select>
   </label>
 
+  @if (status() === 'Interview' || status() === 'PhoneScreen') {
+  <label>
+    Interview Date & Time
+    <input type="datetime-local"
+           [ngModel]="interviewDate()"
+           (ngModelChange)="interviewDate.set($event)" />
+  </label>
+}
+
   @if (status() === 'Interview') {
   <label>
     Interview Round

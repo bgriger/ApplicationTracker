@@ -20,6 +20,19 @@
     </div>
     }
 
+    @if (datePromptApp(); as app) {
+    <div class="modal-backdrop" (click)="closeDatePrompt()">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h3>{{ app.company }} — set interview date?</h3>
+        <input type="datetime-local" [ngModel]="datePromptValue()" (ngModelChange)="datePromptValue.set($event)" />
+        <div class="prompt-actions">
+          <button (click)="saveDatePrompt()">Save</button>
+          <button (click)="closeDatePrompt()">Skip</button>
+        </div>
+      </div>
+    </div>
+    }
+
     @if (loading()) {
     <p>Loading…</p>
     } @else if (error()) {
@@ -35,8 +48,12 @@
           <div class="card" cdkDrag [cdkDragData]="app">
             <div class="card-header">
               <span class="company">{{ app.company }}</span>
-              @if (col === 'Interview' && app.interviewRound > 0) {
-              <span class="round-badge">R{{ app.interviewRound }}</span>
+              @if (col === 'Interview') {
+              <select class="round-select" [ngModel]="app.interviewRound" (ngModelChange)="setRound(app, +$event)">
+                @for (r of [1,2,3,4,5,6]; track r) {
+                <option [value]="r">Round {{ r }}</option>
+                }
+              </select>
               }
             </div>
             <div class="role">{{ app.role }}</div>
@@ -44,15 +61,15 @@
             @if (app.salaryRange) {
             <div class="card-salary">{{ app.salaryRange }}</div>
             }
+            @if (app.interviewDate) {
+            <div class="card-date">📅 {{ app.interviewDate | date:'MMM d, h:mm a' }}</div>
+            }
+            @if ((col === 'Interview' || col === 'PhoneScreen') && !app.interviewDate) {
+            <div class="date-hint">Edit card to add interview date</div>
+            }
             @if (app.notes) {
             <div class="card-notes">{{ app.notes }}</div>
             }
-
-            <select class="status-select" [ngModel]="app.status" (ngModelChange)="changeStatus(app, $event)">
-              @for (s of columns; track s) {
-              <option [value]="s">{{ s }}</option>
-              }
-            </select>
             <div class="card-actions">
               <button class="btn-edit" (click)="openEdit(app)">Edit</button>
               <button class="btn-delete" (click)="deleteApplication(app.id)">Delete</button>

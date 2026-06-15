@@ -40,6 +40,9 @@ namespace JobTracker.Infrastructure.Migrations
                     b.Property<DateOnly?>("DateApplied")
                         .HasColumnType("date");
 
+                    b.Property<DateTime?>("InterviewDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("InterviewRound")
                         .HasColumnType("integer");
 

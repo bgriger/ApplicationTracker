@@ -10,6 +10,7 @@ export interface Application {
   location: string | null;
   notes: string | null;
   interviewRound: number;
+  interviewDate: string | null; 
   createdAt: string;            // ISO datetime string
   updatedAt: string;
 }
@@ -35,4 +36,5 @@ export interface ApplicationRequest {
   location: string | null;
   notes: string | null;
   interviewRound: number;
+  interviewDate: string | null; 
 }

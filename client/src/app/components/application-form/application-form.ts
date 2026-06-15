@@ -1,6 +1,7 @@
 import { Component, signal, output, input, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Application, ApplicationRequest, ApplicationStatus } from '../../models/application';
+import { toLocalInput } from '../../utils/date';
 
 @Component({
   selector: 'app-application-form',
@@ -8,8 +9,10 @@ import { Application, ApplicationRequest, ApplicationStatus } from '../../models
   imports: [FormsModule],
   templateUrl: './application-form.html',
   styleUrl: './application-form.scss'
-  
+
 })
+
+
 export class ApplicationForm {
   // Optional existing application — when provided, the form is in edit mode.
   application = input<Application | null>(null);
@@ -22,6 +25,7 @@ export class ApplicationForm {
   role = signal('');
   status = signal<ApplicationStatus>('Applied');
   interviewRound = signal(0);
+  interviewDate = signal('');
 
   statuses: ApplicationStatus[] = ['Applied', 'PhoneScreen', 'Interview', 'Offer', 'Rejected', 'Accepted'];
   salaryRanges: string[] = ['Under 50k', '50k–75k', '75k–100k', '100k–125k', '125k–150k', '150k–200k', '200k+'];
@@ -37,6 +41,7 @@ export class ApplicationForm {
         this.interviewRound.set(app.interviewRound);
         this.salaryRange.set(app.salaryRange ?? '');
         this.notes.set(app.notes ?? '');
+        this.interviewDate.set(app.interviewDate ? toLocalInput(app.interviewDate) : '');
       }
     });
   }
@@ -47,6 +52,9 @@ export class ApplicationForm {
       role: this.role(),
       status: this.status(),
       interviewRound: this.interviewRound(),
+      interviewDate: this.interviewDate()
+        ? new Date(this.interviewDate()).toISOString()
+        : null,
       dateApplied: this.application()?.dateApplied ?? null,
       jobUrl: this.application()?.jobUrl ?? null,
       salaryRange: this.salaryRange() || null,

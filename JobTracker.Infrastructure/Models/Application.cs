@@ -13,6 +13,8 @@ public class Application
     public ApplicationStatus Status { get; set; } = ApplicationStatus.Applied;
     
     public int InterviewRound { get; set; }
+    
+    public DateTime? InterviewDate { get; set; }
 
     public DateOnly? DateApplied { get; set; }
     public string? JobUrl { get; set; }
