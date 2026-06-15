@@ -10,7 +10,9 @@ public class Application
 
     public string Company { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
-    public ApplicationStatus Status { get; set; } = ApplicationStatus.Wishlist;
+    public ApplicationStatus Status { get; set; } = ApplicationStatus.Applied;
+    
+    public int InterviewRound { get; set; }
 
     public DateOnly? DateApplied { get; set; }
     public string? JobUrl { get; set; }

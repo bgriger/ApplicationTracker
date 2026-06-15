@@ -40,6 +40,9 @@ namespace JobTracker.Infrastructure.Migrations
                     b.Property<DateOnly?>("DateApplied")
                         .HasColumnType("date");
 
+                    b.Property<int>("InterviewRound")
+                        .HasColumnType("integer");
+
                     b.Property<string>("JobUrl")
                         .HasColumnType("text");
 
