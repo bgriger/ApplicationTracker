@@ -11,26 +11,25 @@
     </button>
 
     @if (showForm()) {
-      <app-application-form
-        (save)="handleSave($event)"
-        (cancel)="showForm.set(false)" />
+    <app-application-form (save)="handleSave($event)" (cancel)="showForm.set(false)" />
     }
 
     @if (loading()) {
-      <p>Loading…</p>
+    <p>Loading…</p>
     } @else if (error()) {
-      <p class="error">{{ error() }}</p>
+    <p class="error">{{ error() }}</p>
     } @else if (applications().length === 0) {
-      <p>No applications yet.</p>
+    <p>No applications yet.</p>
     } @else {
-      <ul class="application-list">
-        @for (app of applications(); track app.id) {
-          <li>
-            <strong>{{ app.company }}</strong> — {{ app.role }}
-            <span class="status">{{ app.status }}</span>
-          </li>
-        }
-      </ul>
+    <ul class="application-list">
+      @for (app of applications(); track app.id) {
+      <li>
+        <strong>{{ app.company }}</strong> — {{ app.role }}
+        <span class="status">{{ app.status }}</span>
+        <button (click)="deleteApplication(app.id)">Delete</button>
+      </li>
+      }
+    </ul>
     }
   </section>
 </div>

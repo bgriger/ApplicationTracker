@@ -58,6 +58,17 @@ export class Dashboard implements OnInit {
   });
 }
 
+deleteApplication(id: number) {
+  if (!confirm('Delete this application?')) return;
+  this.applicationService.delete(id).subscribe({
+    next: () => this.loadApplications(),
+    error: (err) => {
+      this.error.set('Failed to delete application.');
+      console.error(err);
+    }
+  });
+}
+
   logout() {
     this.auth.logout();
     this.router.navigate(['/login']);
