@@ -1,54 +1,63 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, signal, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { QRCodeComponent } from 'angularx-qrcode';
 
-
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, QRCodeComponent],
+  imports: [FormsModule, QRCodeComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
 export class Login {
-  email = '';
-  otpCode = '';
-  otpUri = '';
-  isRegistering = false;
-  errorMessage = '';
-  step: 'form' | 'qr' | 'otp' = 'form';
+  private auth = inject(Auth);
+  private router = inject(Router);
 
-  constructor(private auth: Auth, private router: Router, private cdr: ChangeDetectorRef) {}
+  email = signal('');
+  otpCode = signal('');
+  otpUri = signal('');
+  errorMessage = signal('');
+  step = signal<'form' | 'qr' | 'otp'>('form');
 
   register() {
-  this.auth.register(this.email).subscribe({
-    next: (res) => {
-      this.otpUri = res.otpUri;
-      this.step = 'qr';
-      this.cdr.detectChanges();
-    },
-    error: () => {
-      this.errorMessage = 'Registration failed. Email may already be in use.';
-    }
-  });
-}
+    this.errorMessage.set('');
+    this.auth.register(this.email()).subscribe({
+      next: (res) => {
+        this.otpUri.set(res.otpUri);
+        this.step.set('qr');
+      },
+      error: () => {
+        this.errorMessage.set('Registration failed. Email may already be in use.');
+      }
+    });
+  }
 
   login() {
-    this.auth.login(this.email, this.otpCode).subscribe({
+    this.errorMessage.set('');
+    this.auth.login(this.email(), this.otpCode()).subscribe({
       next: (res) => {
         this.auth.saveToken(res.token);
         this.router.navigate(['/dashboard']);
       },
       error: () => {
-        this.errorMessage = 'Invalid email or OTP code.';
+        this.errorMessage.set('Invalid email or OTP code.');
       }
     });
   }
 
+  
+  proceedToLogin() {
+    if (!this.email()) {
+      this.errorMessage.set('Enter your email first.');
+      return;
+    }
+    this.errorMessage.set('');
+    this.step.set('otp');
+  }
+
   proceedToOtp() {
-    this.step = 'otp';
+    this.step.set('otp');
   }
 }

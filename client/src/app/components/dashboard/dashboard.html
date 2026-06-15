@@ -2,4 +2,25 @@
   <h1>Welcome to the Dashboard</h1>
   <p>You are successfully logged in.</p>
   <button (click)="logout()">Logout</button>
+
+  <section class="applications">
+    <h2>Applications</h2>
+
+    @if (loading()) {
+      <p>Loading…</p>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
+    } @else if (applications().length === 0) {
+      <p>No applications yet.</p>
+    } @else {
+      <ul class="application-list">
+        @for (app of applications(); track app.id) {
+          <li>
+            <strong>{{ app.company }}</strong> — {{ app.role }}
+            <span class="status">{{ app.status }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 </div>
