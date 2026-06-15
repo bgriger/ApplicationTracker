@@ -14,4 +14,8 @@ public interface IApplicationRepository
     Task<Application?> UpdateAsync(Application application, int userId);
 
     Task<bool> DeleteAsync(int id, int userId);
+    
+    Task<List<DailyActivity>> GetDailyActivityAsync(int userId);
+    
+    Task<List<StageCount>> GetFunnelAsync(int userId);
 }

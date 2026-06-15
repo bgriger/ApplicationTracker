@@ -99,4 +99,33 @@ public class ApplicationRepository : IApplicationRepository
         await _context.SaveChangesAsync();
         return true;
     }
+    
+    public async Task<List<DailyActivity>> GetDailyActivityAsync(int userId)
+    {
+        // group events by calendar day, count per day
+        var raw = await _context.ApplicationEvents
+            .Where(e => e.UserId == userId)
+            .GroupBy(e => e.OccurredAt.Date)
+            .Select(g => new { Day = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        return raw
+            .Select(x => new DailyActivity(DateOnly.FromDateTime(x.Day), x.Count))
+            .OrderBy(d => d.Date)
+            .ToList();
+    }
+
+    public async Task<List<StageCount>> GetFunnelAsync(int userId)
+    {
+        // for each status, count DISTINCT applications that ever reached it
+        var raw = await _context.ApplicationEvents
+            .Where(e => e.UserId == userId)
+            .GroupBy(e => e.ToStatus)
+            .Select(g => new { Status = g.Key, Count = g.Select(e => e.ApplicationId).Distinct().Count() })
+            .ToListAsync();
+
+        return raw
+            .Select(x => new StageCount(x.Status, x.Count))
+            .ToList();
+    }
 }
