@@ -6,6 +6,16 @@
   <section class="applications">
     <h2>Applications</h2>
 
+    <button (click)="showForm.set(!showForm())">
+      {{ showForm() ? 'Cancel' : 'Add Application' }}
+    </button>
+
+    @if (showForm()) {
+      <app-application-form
+        (save)="handleSave($event)"
+        (cancel)="showForm.set(false)" />
+    }
+
     @if (loading()) {
       <p>Loading…</p>
     } @else if (error()) {

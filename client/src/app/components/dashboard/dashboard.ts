@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { ApplicationService } from '../../services/application';
-import { Application } from '../../models/application';
+import { Application, ApplicationRequest } from '../../models/application';
+import { ApplicationForm } from '../../application-form/application-form';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ApplicationForm],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -18,6 +19,7 @@ export class Dashboard implements OnInit {
   applications = signal<Application[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+  showForm = signal(false);
 
   // Your existing auth/router dependencies, kept as constructor injection.
   constructor(private auth: Auth, private router: Router) {}
@@ -42,6 +44,19 @@ export class Dashboard implements OnInit {
       }
     });
   }
+
+  handleSave(request: ApplicationRequest) {
+  this.applicationService.create(request).subscribe({
+    next: () => {
+      this.showForm.set(false);
+      this.loadApplications();
+    },
+    error: (err) => {
+      this.error.set('Failed to create application.');
+      console.error(err);
+    }
+  });
+}
 
   logout() {
     this.auth.logout();
