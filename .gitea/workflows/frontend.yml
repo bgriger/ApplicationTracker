@@ -15,4 +15,5 @@ jobs:
 
       - name: Build and deploy client
         run: |
-          docker compose up -d --build client proxy
+          docker compose build client
+          docker compose up -d client proxy

@@ -21,4 +21,5 @@ jobs:
           JWT_KEY: ${{ secrets.JWT_KEY }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
-          docker compose up -d --build api db
+          docker compose build api
+          docker compose up -d api db
