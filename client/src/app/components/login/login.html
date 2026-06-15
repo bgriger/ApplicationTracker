@@ -1,0 +1,24 @@
+<div class="login-container">
+  <h2>Login / Register</h2>
+
+  <div *ngIf="step === 'form'">
+    <input [(ngModel)]="email" type="email" placeholder="Email" />
+    <div class="actions">
+      <button (click)="login()">Login</button>
+      <button (click)="register()">Register</button>
+    </div>
+  </div>
+
+  <div *ngIf="step === 'qr'">
+    <p>Scan this QR code with your authenticator app</p>
+    <qrcode [qrdata]="otpUri" [width]="256"></qrcode>
+    <button (click)="proceedToOtp()">I've scanned it</button>
+  </div>
+
+  <div *ngIf="step === 'otp'">
+    <input [(ngModel)]="otpCode" type="text" placeholder="Enter OTP code" />
+    <button (click)="login()">Verify</button>
+  </div>
+
+  <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+</div>

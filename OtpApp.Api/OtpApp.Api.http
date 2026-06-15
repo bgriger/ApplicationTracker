@@ -1,0 +1,6 @@
+@OtpApp.Api_HostAddress = http://localhost:5210
+
+GET {{OtpApp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
