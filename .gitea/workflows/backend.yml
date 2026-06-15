@@ -17,8 +17,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build and deploy API
-        env:
-          JWT_KEY: ${{ secrets.JWT_KEY }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-        run: |
-          docker compose up -d --build api db
+          env:
+            JWT_KEY: ${{ secrets.JWT_KEY }}
+            POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          run: |
+            docker compose build api
+            docker compose up -d api db
