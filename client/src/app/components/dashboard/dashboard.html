@@ -21,15 +21,26 @@
     } @else if (applications().length === 0) {
     <p>No applications yet.</p>
     } @else {
-    <ul class="application-list">
-      @for (app of applications(); track app.id) {
-      <li>
-        <strong>{{ app.company }}</strong> — {{ app.role }}
-        <span class="status">{{ app.status }}</span>
-        <button (click)="deleteApplication(app.id)">Delete</button>
-      </li>
+    <div class="board">
+      @for (col of columns; track col) {
+      <div class="column">
+        <h3>{{ col }}</h3>
+        @for (app of grouped()[col]; track app.id) {
+        <div class="card">
+          <strong>{{ app.company }}</strong>
+          <div>{{ app.role }}</div>
+          @if (col === 'Interview' && app.interviewRound > 0) {
+          <div class="round">Round {{ app.interviewRound }}</div>
+          }
+          <select [ngModel]="app.status" (ngModelChange)="changeStatus(app, $event)">
+            @for (s of columns; track s) {
+            <option [value]="s">{{ s }}</option>
+            }
+          </select>
+          <button (click)="deleteApplication(app.id)">Delete</button>
+        </div>
+        }
+      </div>
       }
-    </ul>
+    </div>
     }
-  </section>
-</div>

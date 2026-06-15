@@ -19,3 +19,36 @@
     cursor: pointer;
   }
 }
+
+.board {
+  display: flex;        // lay the columns out in a horizontal row
+  gap: 12px;            // space between columns
+  overflow-x: auto;     // if columns exceed screen width, scroll sideways
+}
+
+.column {
+  flex: 1;              // each column shares width equally
+  min-width: 200px;     // but never shrink below this (keeps cards readable)
+  background: #1f2937;  // dark card-panel color from your theme
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.column h3 {
+  color: #f3f4f6;       // light heading text
+  font-size: 14px;
+  margin: 0 0 8px 0;
+}
+
+.card {
+  background: #374151;  // slightly lighter than the column, so cards stand out
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 8px;   // space between stacked cards
+  color: #d1d5db;
+}
+
+.round {
+  color: #22c55e;       // green accent for the interview round
+  font-size: 12px;
+}
