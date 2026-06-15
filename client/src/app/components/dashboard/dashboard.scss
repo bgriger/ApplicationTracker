@@ -56,7 +56,7 @@
 
 
 .column h3 {
-  color: #f3f4f6; // light heading text
+  color: var(--color-text);   // was #f3f4f6
   font-size: 14px;
   margin: 0 0 8px 0;
 }

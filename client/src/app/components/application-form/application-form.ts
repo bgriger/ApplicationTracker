@@ -8,6 +8,7 @@ import { Application, ApplicationRequest, ApplicationStatus } from '../../models
   imports: [FormsModule],
   templateUrl: './application-form.html',
   styleUrl: './application-form.scss'
+  
 })
 export class ApplicationForm {
   // Optional existing application — when provided, the form is in edit mode.
@@ -23,6 +24,7 @@ export class ApplicationForm {
   interviewRound = signal(0);
 
   statuses: ApplicationStatus[] = ['Applied', 'PhoneScreen', 'Interview', 'Offer', 'Rejected', 'Accepted'];
+  salaryRanges: string[] = ['Under 50k', '50k–75k', '75k–100k', '100k–125k', '125k–150k', '150k–200k', '200k+'];
 
   constructor() {
     // When an application is passed in, pre-fill the fields from it.

@@ -1,10 +1,10 @@
 .navbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;  // title left, button pushed right
+  justify-content: space-between;
   padding: 12px 24px;
-  background: #1f2937;             // dark bar from your theme
-  color: #f3f4f6;
+  background: var(--color-surface);   // was #1f2937
+  color: var(--color-text);           // was #f3f4f6
 }
 
 .brand {
@@ -14,9 +14,23 @@
 
 .logout-btn {
   padding: 6px 14px;
-  background: #374151;
-  color: #f3f4f6;
+  background: var(--color-surface-2);  // was #374151
+  color: var(--color-text);            // was #f3f4f6
   border: none;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-btn {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
 }

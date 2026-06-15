@@ -1,4 +1,9 @@
 <nav class="navbar">
   <span class="brand">Job Tracker</span>
-  <button class="logout-btn" (click)="logout.emit()">Logout</button>
+  <div class="nav-actions">
+    <button class="theme-btn" (click)="theme.toggle()" aria-label="Toggle theme">
+      {{ theme.theme() === 'dark' ? '☀️' : '🌙' }}
+    </button>
+    <button class="logout-btn" (click)="logout.emit()">Logout</button>
+  </div>
 </nav>

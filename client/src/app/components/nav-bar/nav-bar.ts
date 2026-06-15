@@ -1,4 +1,5 @@
-import { Component, output } from '@angular/core';
+import { Component, output, inject } from '@angular/core';
+import { ThemeService } from '../../services/theme';
 
 @Component({
   selector: 'app-nav-bar',
@@ -9,4 +10,5 @@ import { Component, output } from '@angular/core';
 })
 export class NavBar {
   logout = output<void>();
+  theme = inject(ThemeService);
 }

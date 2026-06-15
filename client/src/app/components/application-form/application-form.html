@@ -29,7 +29,12 @@
 
   <label>
     Salary Range
-    <input [ngModel]="salaryRange()" (ngModelChange)="salaryRange.set($event)" placeholder="e.g. 90k–110k" />
+    <select [ngModel]="salaryRange()" (ngModelChange)="salaryRange.set($event)">
+      <option value="">Not specified</option>
+      @for (band of salaryRanges; track band) {
+      <option [value]="band">{{ band }}</option>
+      }
+    </select>
   </label>
 
   <label>
