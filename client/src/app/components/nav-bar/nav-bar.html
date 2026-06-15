@@ -1,6 +1,8 @@
 <nav class="navbar">
   <span class="brand">Job Tracker</span>
   <div class="nav-actions">
+    <a routerLink="/dashboard" class="nav-link">Board</a>
+    <a routerLink="/metrics" class="nav-link">Metrics</a>
     <button class="theme-btn" (click)="theme.toggle()" aria-label="Toggle theme">
       {{ theme.theme() === 'dark' ? '☀️' : '🌙' }}
     </button>

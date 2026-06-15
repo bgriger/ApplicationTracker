@@ -1,0 +1,19 @@
+<app-nav-bar (logout)="logout()" />
+<div class="metrics-container">
+    <h1>Metrics</h1>
+
+    <section class="chart-card">
+        <h2>Pipeline Funnel</h2>
+        @if (funnelChart(); as chart) {
+        <apx-chart [series]="chart.series" [chart]="chart.chart" [plotOptions]="chart.plotOptions" [xaxis]="chart.xaxis"
+            [legend]="chart.legend" [dataLabels]="chart.dataLabels" [tooltip]="chart.tooltip" />
+        }
+    </section>
+    <section class="chart-card">
+        <h2>Activity</h2>
+        @if (heatmapChart(); as chart) {
+        <apx-chart [series]="chart.series" [chart]="chart.chart" [dataLabels]="chart.dataLabels" [colors]="chart.colors"
+            [plotOptions]="chart.plotOptions" [xaxis]="chart.xaxis" [tooltip]="chart.tooltip" />
+        }
+    </section>
+</div>
