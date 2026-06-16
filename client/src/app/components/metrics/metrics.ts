@@ -1,4 +1,4 @@
-import { Component, signal, inject, OnInit, effect } from '@angular/core';
+import { Component, signal, inject, OnInit, effect, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { NavBar } from '../nav-bar/nav-bar';
@@ -23,32 +23,34 @@ export class Metrics implements OnInit {
   funnelChart = signal<any>(null);
   heatmapChart = signal<any>(null);
   activity = signal<DailyActivity[]>([]);
+  phoneScreenRate = computed(() => this.rate('PhoneScreen'));
+  interviewRate = computed(() => this.rate('Interview'));
 
   constructor() {
-  // effect ONLY builds charts from loaded data + theme — no fetching here
-  effect(() => {
-    this.theme.theme();   // track theme
+    // effect ONLY builds charts from loaded data + theme — no fetching here
+    effect(() => {
+      this.theme.theme();   // track theme
 
-    const funnelData = this.funnel();
-    if (funnelData.length) this.buildFunnelChart(funnelData);
+      const funnelData = this.funnel();
+      if (funnelData.length) this.buildFunnelChart(funnelData);
 
-    const activityData = this.activity();
-    if (activityData.length) this.buildHeatmap(activityData);
-  });
-}
+      const activityData = this.activity();
+      if (activityData.length) this.buildHeatmap(activityData);
+    });
+  }
 
-ngOnInit(): void {
-  // fetch both datasets once; the effect builds charts when they arrive
-  this.metricsService.getFunnel().subscribe({
-    next: (data) => this.funnel.set(data),
-    error: (err) => console.error('Failed to load funnel', err)
-  });
+  ngOnInit(): void {
+    // fetch both datasets once; the effect builds charts when they arrive
+    this.metricsService.getFunnel().subscribe({
+      next: (data) => this.funnel.set(data),
+      error: (err) => console.error('Failed to load funnel', err)
+    });
 
-  this.metricsService.getActivity().subscribe({
-    next: (data) => this.activity.set(data),
-    error: (err) => console.error('Failed to load activity', err)
-  });
-}
+    this.metricsService.getActivity().subscribe({
+      next: (data) => this.activity.set(data),
+      error: (err) => console.error('Failed to load activity', err)
+    });
+  }
 
   private buildFunnelChart(data: StageCount[]) {
     const isDark = this.theme.theme() === 'dark';
@@ -149,6 +151,14 @@ ngOnInit(): void {
       xaxis: { labels: { show: false }, axisTicks: { show: false }, axisBorder: { show: false } },
       tooltip: { theme: isDark ? 'dark' : 'light' }
     });
+  }
+
+  private rate(status: string): number {
+    const data = this.funnel();
+    const applied = data.find(s => s.status === 'Applied')?.count ?? 0;
+    const reached = data.find(s => s.status === status)?.count ?? 0;
+    if (applied === 0) return 0;
+    return Math.round((reached / applied) * 100);
   }
 
   logout() {
