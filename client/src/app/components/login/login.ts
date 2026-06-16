@@ -47,7 +47,12 @@ export class Login {
     });
   }
 
-  
+  back() {
+    this.errorMessage.set('');
+    this.step.set('form');
+  }
+
+
   proceedToLogin() {
     if (!this.email()) {
       this.errorMessage.set('Enter your email first.');
