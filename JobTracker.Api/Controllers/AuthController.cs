@@ -102,11 +102,14 @@ public class AuthController : ControllerBase
             Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Email, user.Email)
         };
+
+        if (user.IsDemo)
+            claims.Add(new Claim("isDemo", "true"));
 
         var token = new JwtSecurityToken(
             issuer: _configuration["Jwt:Issuer"],
@@ -118,7 +121,20 @@ public class AuthController : ControllerBase
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+    
+    [HttpPost("demo")]
+    public async Task<IActionResult> DemoLogin()
+    {
+        var demo = await _userRepository.GetDemoUserAsync();   // see note
+        if (demo == null)
+            return NotFound("Demo account is not available.");
+
+        var token = GenerateJwtToken(demo);
+        return Ok(new { token });
+    }
 }
+
+
 
 public record RegisterRequest(
     [Required(ErrorMessage = "Email is required.")]

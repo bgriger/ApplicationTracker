@@ -4,8 +4,7 @@ namespace JobTracker.Api.Extensions;
 
 public static class ClaimsPrincipalExtensions
 {
-    // Pulls the logged-in user's int id out of the JWT claims.
-    // Mirrors AuthController, which writes user.Id into NameIdentifier.
+    
     public static int GetUserId(this ClaimsPrincipal user)
     {
         var claim = user.FindFirst(ClaimTypes.NameIdentifier);
@@ -15,4 +14,8 @@ public static class ClaimsPrincipalExtensions
 
         return userId;
     }
+    
+    
+    public static bool IsDemo(this ClaimsPrincipal user) =>
+        user.FindFirst("isDemo")?.Value == "true";
 }

@@ -46,6 +46,9 @@ public class ApplicationsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateApplicationRequest request)
     {
+        if (User.IsDemo())
+            return StatusCode(403, "Saving is disabled in the demo account.");
+        
         var userId = User.GetUserId();
 
         var app = new Application
@@ -74,6 +77,9 @@ public class ApplicationsController : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateApplicationRequest request)
     {
+        if (User.IsDemo())
+            return StatusCode(403, "Saving is disabled in the demo account.");
+        
         var userId = User.GetUserId();
 
         var app = new Application
@@ -111,6 +117,8 @@ public class ApplicationsController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
+        if (User.IsDemo())
+            return StatusCode(403, "Saving is disabled in the demo account.");
         var userId = User.GetUserId();
         var deleted = await _repository.DeleteAsync(id, userId);
 

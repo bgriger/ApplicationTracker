@@ -105,6 +105,11 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DemoSeeder.SeedAsync(db);
+}
 
 if (app.Environment.IsDevelopment())
 {

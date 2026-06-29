@@ -18,6 +18,9 @@ public class UserRepository : IUserRepository
         return await _context.Users
             .FirstOrDefaultAsync(u => u.Email == email);
     }
+    
+    public async Task<User?> GetDemoUserAsync() =>
+        await _context.Users.FirstOrDefaultAsync(u => u.IsDemo);
 
     public async Task<User> CreateAsync(User user)
     {
