@@ -30,6 +30,16 @@ export class Login {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   }
 
+  private extractError(err: any, fallback: string): string {
+    const validationErrors = err?.error?.errors;
+    if (validationErrors) {
+      const messages = Object.values(validationErrors).flat();
+      if (messages.length) return messages.join(' ');
+    }
+    if (typeof err?.error === 'string') return err.error;
+    return fallback;
+  }
+
   register() {
     this.errorMessage.set('');
     if (!this.isValidEmail(this.email())) {
@@ -41,8 +51,8 @@ export class Login {
         this.otpUri.set(res.otpUri);
         this.step.set('qr');
       },
-      error: () => {
-        this.errorMessage.set('Registration failed. Email may already be in use.');
+      error: (err) => {
+        this.errorMessage.set(this.extractError(err, 'Registration failed. Email may already be in use.'));
       }
     });
   }
@@ -54,8 +64,8 @@ export class Login {
         this.auth.saveToken(res.token);
         this.router.navigate(['/dashboard']);
       },
-      error: () => {
-        this.errorMessage.set('Invalid email or OTP code.');
+      error: (err) => {
+        this.errorMessage.set(this.extractError(err, 'Invalid email or OTP code.'));
       }
     });
   }
