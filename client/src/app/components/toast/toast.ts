@@ -15,14 +15,13 @@ import { ToastService } from '../../services/toast';
       bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--color-surface-2);
-      color: var(--color-text);
-      border: 1px solid var(--color-border);
       padding: 12px 20px;
       border-radius: 8px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
       z-index: 1000;
       font-size: 0.9rem;
+      background: var(--color-danger);
+      color: #fff;
     }
   `]
 })
