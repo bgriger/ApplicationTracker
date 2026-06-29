@@ -1,2 +1,7 @@
-<router-outlet></router-outlet>
+@if (auth.isDemo()) {
+  <div class="demo-banner">
+    Demo mode — editing is disabled
+  </div>
+}
+<router-outlet />
 <app-toast />

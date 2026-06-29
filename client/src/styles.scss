@@ -31,3 +31,15 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;  // kills the serif default
 }
+
+.demo-banner {
+  background: linear-gradient(90deg, #f59e0b, #f97316);  // yellow-orange
+  color: #1a1a1a;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
