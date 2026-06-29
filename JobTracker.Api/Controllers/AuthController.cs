@@ -22,25 +22,58 @@ public class AuthController : ControllerBase
         _configuration = configuration;
     }
 
-    [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    [HttpPost("register/begin")]
+    public async Task<IActionResult> RegisterBegin([FromBody] RegisterRequest request)
     {
         var email = request.Email.Trim().ToLowerInvariant();
 
-        var existingUser = await _userRepository.GetByEmailAsync(email);
-        if (existingUser != null)
+        var existing = await _userRepository.GetByEmailAsync(email);
+        if (existing != null)
             return BadRequest("User already exists");
 
+        var secret = OtpNet.Base32Encoding.ToString(OtpNet.KeyGeneration.GenerateRandomKey(20));
+        var otpUri = $"otpauth://totp/JobTracker:{email}?secret={secret}&issuer=JobTracker";
+
+        // No user created — just hand back the secret + QR for the client to confirm.
+        return Ok(new { otpUri, secret });
+    }
+
+    [HttpPost("register/confirm")]
+    public async Task<IActionResult> RegisterConfirm([FromBody] RegisterConfirmRequest request)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        // guard: email still must not exist (race / double-submit)
+        var existing = await _userRepository.GetByEmailAsync(email);
+        if (existing != null)
+            return BadRequest("User already exists");
+
+        // verify the code against the secret they were given
+        var secretBytes = OtpNet.Base32Encoding.ToBytes(request.Secret);
+        var totp = new OtpNet.Totp(secretBytes);
+        var isValid = totp.VerifyTotp(request.OtpCode, out _, OtpNet.VerificationWindow.RfcSpecifiedNetworkDelay);
+
+        if (!isValid)
+            return Unauthorized("Invalid code. Make sure you added the account to your authenticator.");
+
+        // proven — now create the user, already verified
         var user = new User
         {
-            Email = email, // store the normalized version
-            OtpSecret = OtpNet.Base32Encoding.ToString(OtpNet.KeyGeneration.GenerateRandomKey(20))
+            Email = email,
+            OtpSecret = request.Secret,
+            IsVerified = true
         };
         await _userRepository.CreateAsync(user);
 
-        var otpUri = $"otpauth://totp/OtpApp:{request.Email}?secret={user.OtpSecret}&issuer=OtpApp";
-        return Ok(new { otpUri });
+        // log them straight in (they just proved themselves)
+        var token = GenerateJwtToken(user);
+        return Ok(new { token });
     }
+
+    public record RegisterConfirmRequest(
+        [Required] [EmailAddress] string Email,
+        [Required] string Secret,
+        [Required] string OtpCode);
 
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
