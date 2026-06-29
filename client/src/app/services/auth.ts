@@ -9,10 +9,16 @@ import { environment } from '../../environments/environment';
 export class Auth {
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
-  register(email: string): Observable<{ otpUri: string }> {
-    return this.http.post<{ otpUri: string }>(`${this.apiUrl}/auth/register`, { email });
+  registerBegin(email: string): Observable<{ otpUri: string; secret: string }> {
+    return this.http.post<{ otpUri: string; secret: string }>(
+      `${this.apiUrl}/auth/register/begin`, { email });
+  }
+
+  registerConfirm(email: string, secret: string, otpCode: string): Observable<{ token: string }> {
+    return this.http.post<{ token: string }>(
+      `${this.apiUrl}/auth/register/confirm`, { email, secret, otpCode });
   }
 
   login(email: string, otpCode: string): Observable<{ token: string }> {

@@ -32,12 +32,8 @@
       <input [ngModel]="otpCode()" (ngModelChange)="otpCode.set($event)" type="text" inputmode="numeric"
         placeholder="123456" maxlength="6" />
     </label>
-    <button class="btn-primary" (click)="login()">Verify</button>
+    <button class="btn-primary" (click)="submitOtp()">Verify</button>
     <button class="btn-text" (click)="back()">Back</button>
-    }
-
-    @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
     }
   </div>
 </div>
