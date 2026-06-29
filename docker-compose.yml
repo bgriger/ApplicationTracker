@@ -36,7 +36,7 @@ services:
       context: .
       dockerfile: proxy/Dockerfile
     ports:
-      - "8090:80"
+      - "8092:80"
     depends_on:
       - api
       - client
