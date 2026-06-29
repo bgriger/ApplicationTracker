@@ -5,6 +5,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using System.ComponentModel.DataAnnotations;
 
 namespace JobTracker.Api.Controllers;
 
@@ -24,25 +25,27 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
-        var existingUser = await _userRepository.GetByEmailAsync(request.Email);
+        var email = request.Email.Trim().ToLowerInvariant();
+
+        var existingUser = await _userRepository.GetByEmailAsync(email);
         if (existingUser != null)
             return BadRequest("User already exists");
 
         var user = new User
         {
-            Email = request.Email,
+            Email = email, // store the normalized version
             OtpSecret = OtpNet.Base32Encoding.ToString(OtpNet.KeyGeneration.GenerateRandomKey(20))
         };
-
         await _userRepository.CreateAsync(user);
 
         var otpUri = $"otpauth://totp/OtpApp:{request.Email}?secret={user.OtpSecret}&issuer=OtpApp";
         return Ok(new { otpUri });
     }
+
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var user = await _userRepository.GetByEmailAsync(request.Email);
+        var user = await _userRepository.GetByEmailAsync(request.Email.Trim().ToLowerInvariant());
         if (user == null)
             return Unauthorized("User not found");
 
@@ -82,8 +85,16 @@ public class AuthController : ControllerBase
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
-    
 }
 
-public record RegisterRequest(string Email);
-public record LoginRequest(string Email, string OtpCode);
+public record RegisterRequest(
+    [Required(ErrorMessage = "Email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email format.")]
+    string Email);
+
+public record LoginRequest(
+    [Required(ErrorMessage = "Email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email format.")]
+    string Email,
+    [Required(ErrorMessage = "OTP code is required.")]
+    string OtpCode);
