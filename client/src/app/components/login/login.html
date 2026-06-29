@@ -3,47 +3,41 @@
     <h1 class="brand">Job Tracker</h1>
 
     @if (step() === 'form') {
-      <p class="subtitle">Sign in or create an account</p>
-      <label class="field">
-        <span>Email</span>
-        <input
-          [ngModel]="email()"
-          (ngModelChange)="email.set($event)"
-          type="email"
-          placeholder="you@example.com" />
-      </label>
-      <button class="btn-primary" (click)="proceedToLogin()">Login</button>
-      <button class="btn-secondary" (click)="register()">Create account</button>
+    <p class="subtitle">Sign in or create an account</p>
+    <label class="field">
+      <span>Email</span>
+      <input [ngModel]="email()" (ngModelChange)="email.set($event)" type="email" placeholder="you@example.com" />
+    </label>
+    <button class="btn-primary" (click)="proceedToLogin()">Login</button>
+    <button class="btn-secondary" (click)="register()">Create account</button>
     }
 
     @if (step() === 'qr') {
-      <p class="subtitle">Scan with your authenticator app</p>
-      <div class="qr-wrap">
-        <qrcode [qrdata]="otpUri()" [width]="200"></qrcode>
-      </div>
-      <p class="hint">Open Google Authenticator (or similar), scan this code, then continue.</p>
-      <button class="btn-primary" (click)="proceedToOtp()">I've scanned it</button>
-      <button class="btn-text" (click)="back()">Back</button>
+    <p class="subtitle">Add to your authenticator app</p>
+    <div class="qr-wrap">
+      <qrcode [qrdata]="otpUri()" [width]="200"></qrcode>
+    </div>
+    <p class="hint">Scan the code, or on mobile:</p>
+    <a class="auth-link" [href]="otpUri()">Open in authenticator app</a>
+    <p class="hint">Or enter this key manually:</p>
+    <code class="secret">{{ secret() }}</code>
+    <button class="btn-primary" (click)="proceedToOtp()">I've added it</button>
+    <button class="btn-text" (click)="back()">Back</button>
     }
 
     @if (step() === 'otp') {
-      <p class="subtitle">Enter your code</p>
-      <label class="field">
-        <span>6-digit code</span>
-        <input
-          [ngModel]="otpCode()"
-          (ngModelChange)="otpCode.set($event)"
-          type="text"
-          inputmode="numeric"
-          placeholder="123456"
-          maxlength="6" />
-      </label>
-      <button class="btn-primary" (click)="login()">Verify</button>
-      <button class="btn-text" (click)="back()">Back</button>
+    <p class="subtitle">Enter your code</p>
+    <label class="field">
+      <span>6-digit code</span>
+      <input [ngModel]="otpCode()" (ngModelChange)="otpCode.set($event)" type="text" inputmode="numeric"
+        placeholder="123456" maxlength="6" />
+    </label>
+    <button class="btn-primary" (click)="login()">Verify</button>
+    <button class="btn-text" (click)="back()">Back</button>
     }
 
     @if (errorMessage()) {
-      <p class="error">{{ errorMessage() }}</p>
+    <p class="error">{{ errorMessage() }}</p>
     }
   </div>
 </div>

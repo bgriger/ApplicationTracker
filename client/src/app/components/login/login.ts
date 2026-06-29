@@ -1,4 +1,4 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, inject, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -20,9 +20,22 @@ export class Login {
   otpUri = signal('');
   errorMessage = signal('');
   step = signal<'form' | 'qr' | 'otp'>('form');
+  secret = computed(() => {
+    const uri = this.otpUri();
+    const match = uri.match(/secret=([^&]+)/);
+    return match ? match[1] : '';
+  });
+
+  private isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  }
 
   register() {
     this.errorMessage.set('');
+    if (!this.isValidEmail(this.email())) {
+      this.errorMessage.set('Please enter a valid email address.');
+      return;
+    }
     this.auth.register(this.email()).subscribe({
       next: (res) => {
         this.otpUri.set(res.otpUri);
@@ -54,11 +67,11 @@ export class Login {
 
 
   proceedToLogin() {
-    if (!this.email()) {
-      this.errorMessage.set('Enter your email first.');
+    this.errorMessage.set('');
+    if (!this.isValidEmail(this.email())) {
+      this.errorMessage.set('Please enter a valid email address.');
       return;
     }
-    this.errorMessage.set('');
     this.step.set('otp');
   }
 

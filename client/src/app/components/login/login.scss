@@ -102,3 +102,24 @@
   color: var(--color-danger);
   font-size: 0.85rem;
 }
+
+.auth-link {
+  display: block;
+  text-align: center;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  padding: 6px;
+}
+
+.secret {
+  display: block;
+  text-align: center;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  padding: 8px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  word-break: break-all;
+}
