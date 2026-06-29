@@ -37,6 +37,21 @@ export class Auth {
     return this.getToken() !== null;
   }
 
+  demoLogin(): Observable<{ token: string }> {
+    return this.http.post<{ token: string }>(`${this.apiUrl}/auth/demo`, {});
+  }
+
+  isDemo(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.isDemo === 'true' || payload.isDemo === true;
+    } catch {
+      return false;
+    }
+  }
+
   logout(): void {
     localStorage.removeItem('token');
   }

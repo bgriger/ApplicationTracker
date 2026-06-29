@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { NavBar } from '../nav-bar/nav-bar';
 import { CdkDropList, CdkDrag, CdkDragDrop, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { toLocalInput } from '../../utils/date';
+import { ToastService } from '../../services/toast';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,6 +20,9 @@ import { toLocalInput } from '../../utils/date';
 })
 export class Dashboard implements OnInit {
   private applicationService = inject(ApplicationService);
+  private toast = inject(ToastService);
+  private auth = inject(Auth);
+  private router = inject(Router);
 
   applications = signal<Application[]>([]);
   loading = signal(true);
@@ -30,7 +34,7 @@ export class Dashboard implements OnInit {
   datePromptApp = signal<Application | null>(null);
   datePromptValue = signal('');
 
-  constructor(private auth: Auth, private router: Router) { }
+  constructor(){ }
 
   ngOnInit(): void {
     this.loadApplications();
@@ -62,7 +66,16 @@ export class Dashboard implements OnInit {
     });
   }
 
+  private blockedInDemo(): boolean {
+    if (this.auth.isDemo()) {
+      this.toast.show('Saving is disabled in the demo account.');
+      return true;
+    }
+    return false;
+  }
+
   drop(event: CdkDragDrop<Application[]>, targetStatus: ApplicationStatus) {
+    if (this.blockedInDemo()) return;
     console.log('DROP FIRED', event.previousContainer === event.container, event.item.data);
     if (event.previousContainer === event.container) return;
     const app = event.item.data as Application;
@@ -86,6 +99,7 @@ export class Dashboard implements OnInit {
   }
 
   handleSave(request: ApplicationRequest) {
+    if (this.blockedInDemo()) return;
     const editing = this.editingApp();
     const call = editing
       ? this.applicationService.update(editing.id, request)
@@ -104,82 +118,86 @@ export class Dashboard implements OnInit {
   }
 
   changeStatus(app: Application, newStatus: ApplicationStatus) {
-  this.applicationService.update(app.id, {
-    company: app.company,
-    role: app.role,
-    status: newStatus,
-    interviewRound: app.interviewRound,
-    interviewDate: app.interviewDate,
-    dateApplied: app.dateApplied,
-    jobUrl: app.jobUrl,
-    salaryRange: app.salaryRange,
-    location: app.location,
-    notes: app.notes
-  }).subscribe({
-    next: () => {
-      this.loadApplications();
-      // prompt for a date when entering a scheduled stage without one
-      if (newStatus === 'Interview' || newStatus === 'PhoneScreen') {
-        this.openDatePrompt({ ...app, status: newStatus });
+    if (this.blockedInDemo()) return;
+    this.applicationService.update(app.id, {
+      company: app.company,
+      role: app.role,
+      status: newStatus,
+      interviewRound: app.interviewRound,
+      interviewDate: app.interviewDate,
+      dateApplied: app.dateApplied,
+      jobUrl: app.jobUrl,
+      salaryRange: app.salaryRange,
+      location: app.location,
+      notes: app.notes
+    }).subscribe({
+      next: () => {
+        this.loadApplications();
+        // prompt for a date when entering a scheduled stage without one
+        if (newStatus === 'Interview' || newStatus === 'PhoneScreen') {
+          this.openDatePrompt({ ...app, status: newStatus });
+        }
+      },
+      error: (err) => {
+        this.error.set('Failed to update status.');
+        console.error(err);
       }
-    },
-    error: (err) => {
-      this.error.set('Failed to update status.');
-      console.error(err);
-    }
-  });
-}
+    });
+  }
 
- setRound(app: Application, round: number) {
-  this.applications.update(apps =>
-    apps.map(a => a.id === app.id ? { ...a, interviewRound: round } : a)
-  );
-  this.applicationService.update(app.id, {
-    company: app.company, role: app.role, status: app.status,
-    interviewRound: round, interviewDate: app.interviewDate,
-    dateApplied: app.dateApplied, jobUrl: app.jobUrl,
-    salaryRange: app.salaryRange, location: app.location, notes: app.notes
-  }).subscribe({
-    next: () => {
-      this.openDatePrompt({ ...app, interviewRound: round });
-    },
-    error: (err) => {
-      this.error.set('Failed to update round.');
-      console.error(err);
-      this.loadApplications();
-    }
-  });
-}
+  setRound(app: Application, round: number) {
+    if (this.blockedInDemo()) return;
+    this.applications.update(apps =>
+      apps.map(a => a.id === app.id ? { ...a, interviewRound: round } : a)
+    );
+    this.applicationService.update(app.id, {
+      company: app.company, role: app.role, status: app.status,
+      interviewRound: round, interviewDate: app.interviewDate,
+      dateApplied: app.dateApplied, jobUrl: app.jobUrl,
+      salaryRange: app.salaryRange, location: app.location, notes: app.notes
+    }).subscribe({
+      next: () => {
+        this.openDatePrompt({ ...app, interviewRound: round });
+      },
+      error: (err) => {
+        this.error.set('Failed to update round.');
+        console.error(err);
+        this.loadApplications();
+      }
+    });
+  }
 
-openDatePrompt(app: Application) {
-  this.datePromptApp.set(app);
-  // pre-fill with existing date if any, converted to local input format
-  this.datePromptValue.set(app.interviewDate ? toLocalInput(app.interviewDate) : '');
-}
+  openDatePrompt(app: Application) {
+    this.datePromptApp.set(app);
+    // pre-fill with existing date if any, converted to local input format
+    this.datePromptValue.set(app.interviewDate ? toLocalInput(app.interviewDate) : '');
+  }
 
-saveDatePrompt() {
-  const app = this.datePromptApp();
-  if (!app) return;
-  const iso = this.datePromptValue() ? new Date(this.datePromptValue()).toISOString() : null;
-  this.applicationService.update(app.id, {
-    company: app.company, role: app.role, status: app.status,
-    interviewRound: app.interviewRound, interviewDate: iso,
-    dateApplied: app.dateApplied, jobUrl: app.jobUrl,
-    salaryRange: app.salaryRange, location: app.location, notes: app.notes
-  }).subscribe({
-    next: () => { this.loadApplications(); this.closeDatePrompt(); },
-    error: (err) => { this.error.set('Failed to save date.'); console.error(err); }
-  });
-}
+  saveDatePrompt() {
+    if (this.blockedInDemo()) return;
+    const app = this.datePromptApp();
+    if (!app) return;
+    const iso = this.datePromptValue() ? new Date(this.datePromptValue()).toISOString() : null;
+    this.applicationService.update(app.id, {
+      company: app.company, role: app.role, status: app.status,
+      interviewRound: app.interviewRound, interviewDate: iso,
+      dateApplied: app.dateApplied, jobUrl: app.jobUrl,
+      salaryRange: app.salaryRange, location: app.location, notes: app.notes
+    }).subscribe({
+      next: () => { this.loadApplications(); this.closeDatePrompt(); },
+      error: (err) => { this.error.set('Failed to save date.'); console.error(err); }
+    });
+  }
 
-closeDatePrompt() {
-  this.datePromptApp.set(null);
-  this.datePromptValue.set('');
-}
+  closeDatePrompt() {
+    this.datePromptApp.set(null);
+    this.datePromptValue.set('');
+  }
 
-  
+
 
   deleteApplication(id: number) {
+    if (this.blockedInDemo()) return;
     if (!confirm('Delete this application?')) return;
     this.applicationService.delete(id).subscribe({
       next: () => this.loadApplications(),

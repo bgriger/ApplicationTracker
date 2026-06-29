@@ -113,4 +113,15 @@ export class Login {
       });
     }
   }
+
+  demoLogin() {
+    this.errorMessage.set('');
+    this.auth.demoLogin().subscribe({
+      next: (res) => {
+        this.auth.saveToken(res.token);
+        this.router.navigate(['/dashboard']);
+      },
+      error: () => this.errorMessage.set('Demo is unavailable right now.')
+    });
+  }
 }
