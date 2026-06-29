@@ -32,5 +32,66 @@ public static class DemoSeeder
         };
         db.Applications.AddRange(apps);
         await db.SaveChangesAsync();
+        
+        var events = new List<ApplicationEvent>();
+
+// helper: add the progression of events for an app up to its current status
+        void AddProgression(Application app)
+        {
+            // the ordered pipeline each app passes through
+            var pipeline = new[]
+            {
+                ApplicationStatus.Applied,
+                ApplicationStatus.PhoneScreen,
+                ApplicationStatus.Interview,
+                ApplicationStatus.Offer,
+                ApplicationStatus.Accepted
+            };
+
+            // Rejected is a terminal branch — handle separately
+            var targetIndex = app.Status == ApplicationStatus.Rejected
+                ? Array.IndexOf(pipeline, ApplicationStatus.Interview) // assume rejected after some progress
+                : Array.IndexOf(pipeline, app.Status);
+
+            if (targetIndex < 0) targetIndex = 0;
+
+            ApplicationStatus? from = null;
+            // spread the events out between the app's created date and updated date
+            var span = (app.UpdatedAt - app.CreatedAt).TotalDays;
+            var steps = targetIndex + 1;
+
+            for (int i = 0; i <= targetIndex; i++)
+            {
+                var occurred = app.CreatedAt.AddDays(steps > 1 ? (span * i / targetIndex) : 0);
+                events.Add(new ApplicationEvent
+                {
+                    ApplicationId = app.Id,
+                    UserId = app.UserId,
+                    FromStatus = from,
+                    ToStatus = pipeline[i],
+                    OccurredAt = occurred
+                });
+                from = pipeline[i];
+            }
+
+            // if the app ended Rejected, add a final event into Rejected
+            if (app.Status == ApplicationStatus.Rejected)
+            {
+                events.Add(new ApplicationEvent
+                {
+                    ApplicationId = app.Id,
+                    UserId = app.UserId,
+                    FromStatus = from,
+                    ToStatus = ApplicationStatus.Rejected,
+                    OccurredAt = app.UpdatedAt
+                });
+            }
+        }
+
+        foreach (var app in apps)
+            AddProgression(app);
+
+        db.ApplicationEvents.AddRange(events);
+        await db.SaveChangesAsync();
     }
 }
